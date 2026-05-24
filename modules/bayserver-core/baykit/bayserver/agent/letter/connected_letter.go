@@ -9,9 +9,10 @@ type ConnectedLetter struct {
 	LetterStruct
 }
 
-func NewConnectedLetter(rd rudder.Rudder, mpx common.Multiplexer) *ConnectedLetter {
+func NewConnectedLetter(stateId int, rd rudder.Rudder, mpx common.Multiplexer) *ConnectedLetter {
 	return &ConnectedLetter{
 		LetterStruct: LetterStruct{
+			StateId:     stateId,
 			Rudder:      rd,
 			Multiplexer: mpx,
 		},

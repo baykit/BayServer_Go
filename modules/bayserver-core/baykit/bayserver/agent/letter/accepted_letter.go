@@ -10,9 +10,10 @@ type AcceptedLetter struct {
 	ClientRudder rudder.Rudder
 }
 
-func NewAcceptedLetter(rd rudder.Rudder, mpx common.Multiplexer, clientRd rudder.Rudder) Letter {
+func NewAcceptedLetter(stateId int, rd rudder.Rudder, mpx common.Multiplexer, clientRd rudder.Rudder) Letter {
 	return &AcceptedLetter{
 		LetterStruct: LetterStruct{
+			StateId:     stateId,
 			Rudder:      rd,
 			Multiplexer: mpx,
 		},

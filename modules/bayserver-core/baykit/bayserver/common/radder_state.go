@@ -2,11 +2,24 @@ package common
 
 import (
 	"bayserver-core/baykit/bayserver/rudder"
+	"bayserver-core/baykit/bayserver/util"
 	"sync"
 	"time"
 )
 
+// STATE_ID_NOCHECK is the placeholder id used by letters / callers that
+// want to opt out of the stale-state guard.
+const STATE_ID_NOCHECK = -1
+
+// idCounter assigns a unique id to every RudderState the moment Init runs.
+// The id lets the letter dispatcher detect that the state behind a given
+// rudder has been recycled by the pool since the letter was queued.
+var idCounter = util.NewCounter()
+
 type RudderState struct {
+	// Id changes every time the state is initialised, so it doubles as a
+	// generation counter for pooled RudderState instances.
+	Id          int
 	Rudder      rudder.Rudder
 	Transporter Transporter
 	Multiplexer Multiplexer
@@ -44,6 +57,7 @@ func (st *RudderState) Init(rd rudder.Rudder, tp Transporter) {
 	if rd == nil {
 		panic("nil rudder")
 	}
+	st.Id = idCounter.Next()
 	st.Rudder = rd
 	st.Transporter = tp
 
@@ -69,6 +83,7 @@ func (st *RudderState) Init(rd rudder.Rudder, tp Transporter) {
 // the pool. The ReadBuf and WriteQueue backing arrays are retained so a
 // subsequent Init can reuse them.
 func (st *RudderState) Reset() {
+	st.Id = STATE_ID_NOCHECK
 	st.Rudder = nil
 	st.Transporter = nil
 	st.Multiplexer = nil

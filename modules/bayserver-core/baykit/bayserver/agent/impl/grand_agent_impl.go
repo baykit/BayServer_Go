@@ -162,6 +162,10 @@ catch:
 				baylog.Debug("%s rudder is already returned: rd=%s", g, let.GetRudder())
 				continue
 			}
+			if let.GetStateId() != common.STATE_ID_NOCHECK && let.GetStateId() != st.Id {
+				baylog.Debug("%s state id mismatch (letter=%d state=%d) rd=%s", g, let.GetStateId(), st.Id, let.GetRudder())
+				continue
+			}
 
 			switch let2 := let.(type) {
 
@@ -286,27 +290,27 @@ func (g *GrandAgentImpl) AddCommandReceiver(rd rudder.Rudder) {
 }
 
 func (g *GrandAgentImpl) SendAcceptedLetter(st *common.RudderState, clientRd rudder.Rudder, wakeup bool) {
-	g.sendLetter(letter.NewAcceptedLetter(st.Rudder, st.Multiplexer, clientRd), wakeup)
+	g.sendLetter(letter.NewAcceptedLetter(st.Id, st.Rudder, st.Multiplexer, clientRd), wakeup)
 }
 
 func (g *GrandAgentImpl) SendConnectedLetter(st *common.RudderState, wakeup bool) {
-	g.sendLetter(letter.NewConnectedLetter(st.Rudder, st.Multiplexer), wakeup)
+	g.sendLetter(letter.NewConnectedLetter(st.Id, st.Rudder, st.Multiplexer), wakeup)
 }
 
 func (g *GrandAgentImpl) SendReadLetter(st *common.RudderState, n int, address string, wakeup bool) {
-	g.sendLetter(letter.NewReadLetter(st.Rudder, st.Multiplexer, n, address), wakeup)
+	g.sendLetter(letter.NewReadLetter(st.Id, st.Rudder, st.Multiplexer, n, address), wakeup)
 }
 
 func (g *GrandAgentImpl) SendWroteLetter(st *common.RudderState, n int, wakeup bool) {
-	g.sendLetter(letter.NewWroteLetter(st.Rudder, st.Multiplexer, n), wakeup)
+	g.sendLetter(letter.NewWroteLetter(st.Id, st.Rudder, st.Multiplexer, n), wakeup)
 }
 
 func (g *GrandAgentImpl) SendClosedLetter(st *common.RudderState, wakeup bool) {
-	g.sendLetter(letter.NewClosedLetter(st.Rudder, st.Multiplexer), wakeup)
+	g.sendLetter(letter.NewClosedLetter(st.Id, st.Rudder, st.Multiplexer), wakeup)
 }
 
 func (g *GrandAgentImpl) SendErrorLetter(st *common.RudderState, err exception.Exception, wakeup bool) {
-	g.sendLetter(letter.NewErrorLetter(st.Rudder, st.Multiplexer, err), wakeup)
+	g.sendLetter(letter.NewErrorLetter(st.Id, st.Rudder, st.Multiplexer, err), wakeup)
 }
 
 func (g *GrandAgentImpl) AddPostpone(pp agent.Postpone) {

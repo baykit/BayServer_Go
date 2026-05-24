@@ -11,9 +11,10 @@ type ErrorLetter struct {
 	Err exception.Exception
 }
 
-func NewErrorLetter(rd rudder.Rudder, mpx common.Multiplexer, err exception.Exception) *ErrorLetter {
+func NewErrorLetter(stateId int, rd rudder.Rudder, mpx common.Multiplexer, err exception.Exception) *ErrorLetter {
 	return &ErrorLetter{
 		LetterStruct: LetterStruct{
+			StateId:     stateId,
 			Rudder:      rd,
 			Multiplexer: mpx,
 		},

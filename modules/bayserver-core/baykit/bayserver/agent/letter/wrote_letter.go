@@ -10,9 +10,10 @@ type WroteLetter struct {
 	NBytes int
 }
 
-func NewWroteLetter(rd rudder.Rudder, mpx common.Multiplexer, n int) *WroteLetter {
+func NewWroteLetter(stateId int, rd rudder.Rudder, mpx common.Multiplexer, n int) *WroteLetter {
 	return &WroteLetter{
 		LetterStruct: LetterStruct{
+			StateId:     stateId,
 			Rudder:      rd,
 			Multiplexer: mpx,
 		},

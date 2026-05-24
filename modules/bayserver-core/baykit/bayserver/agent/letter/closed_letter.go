@@ -9,9 +9,10 @@ type ClosedLetter struct {
 	LetterStruct
 }
 
-func NewClosedLetter(rd rudder.Rudder, mpx common.Multiplexer) *ClosedLetter {
+func NewClosedLetter(stateId int, rd rudder.Rudder, mpx common.Multiplexer) *ClosedLetter {
 	return &ClosedLetter{
 		LetterStruct: LetterStruct{
+			StateId:     stateId,
 			Rudder:      rd,
 			Multiplexer: mpx,
 		},

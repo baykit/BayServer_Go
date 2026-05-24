@@ -11,9 +11,10 @@ type ReadLetter struct {
 	Address string
 }
 
-func NewReadLetter(rd rudder.Rudder, mpx common.Multiplexer, n int, adr string) *ReadLetter {
+func NewReadLetter(stateId int, rd rudder.Rudder, mpx common.Multiplexer, n int, adr string) *ReadLetter {
 	return &ReadLetter{
 		LetterStruct: LetterStruct{
+			StateId:     stateId,
 			Rudder:      rd,
 			Multiplexer: mpx,
 		},
