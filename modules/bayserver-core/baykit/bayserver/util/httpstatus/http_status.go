@@ -19,8 +19,13 @@ const GATEWAY_TIMEOUT int = 504
 const HTTP_VERSION_NOT_SUPPORTED int = 505
 
 var statusMap = map[int]string{}
+var descOk string
 
 func GetDescription(statusCode int) string {
+	if statusCode == OK {
+		// For performance reasons, hash table lookups will be avoided.
+		return descOk
+	}
 	desc := statusMap[statusCode]
 	if desc == "" {
 		return "Unknown Status"
@@ -33,4 +38,5 @@ func SetStatusMap(m map[string]string) {
 		code, _ := strconv.Atoi(key)
 		statusMap[code] = val
 	}
+	descOk = statusMap[OK]
 }
