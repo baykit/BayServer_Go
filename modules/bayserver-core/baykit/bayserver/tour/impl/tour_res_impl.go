@@ -393,10 +393,6 @@ func (res *TourResImpl) SetConsumeListener(lis tour.ContentConsumeListener) {
 	res.available = true
 }
 
-func (res *TourResImpl) DetachConsumeListener() {
-	res.resConsumeListener = nil
-}
-
 func (res *TourResImpl) BytesPosted() int {
 	return res.bytesPosted
 }
@@ -512,6 +508,10 @@ func (res *TourResImpl) sendErrorContent(content string) exception.IOException {
 
 func (res *TourResImpl) consumed(checkId int, length int) {
 	res.tour.CheckTourId(checkId)
+	if res.resConsumeListener == nil {
+		bayserver.FatalError(exception.NewSink("Consume listener is null"))
+	}
+
 	res.bytesConsumed += length
 
 	baylog.Debug("%s resConsumed: len=%d posted=%d consumed=%d limit=%d",
@@ -527,12 +527,8 @@ func (res *TourResImpl) consumed(checkId int, length int) {
 		resume = true
 	}
 
-	if !res.tour.IsZombie() {
-		if res.resConsumeListener == nil {
-			baylog.Debug("Consume listener is null, so can not invoke callback")
-		} else {
-			res.resConsumeListener(length, resume)
-		}
+	if res.tour.IsRunning() {
+		res.resConsumeListener(length, resume)
 	}
 }
 

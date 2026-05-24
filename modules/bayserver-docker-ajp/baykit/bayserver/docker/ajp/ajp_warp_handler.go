@@ -124,8 +124,6 @@ func (h *AjpWarpHandler) HandleEndResponse(cmd *CmdEndResponse) (common.NextSock
 		if cmd.Reuse {
 			return common.NEXT_SOCKET_ACTION_CONTINUE, nil
 		} else {
-			// Ensure the callback is not invoked when the connection is disconnected, and this instance becomes invalid.
-			tur.Res().DetachConsumeListener()
 			return common.NEXT_SOCKET_ACTION_CLOSE, nil
 		}
 

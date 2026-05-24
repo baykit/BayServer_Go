@@ -19,7 +19,6 @@ type TourRes interface {
 	SendError(checkId int, status int, message string, err exception.Exception) exception.IOException
 	SendHttpException(checkId int, hterr exception2.HttpException) exception.IOException
 	SetConsumeListener(lis ContentConsumeListener)
-	DetachConsumeListener()
 
 	BytesPosted() int
 	BytesLimit() int
