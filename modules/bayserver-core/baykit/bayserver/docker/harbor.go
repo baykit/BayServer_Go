@@ -82,6 +82,9 @@ type Harbor interface {
 	/** Multi datalistener flag */
 	MultiCore() bool
 
+	/** True if the file content cache is enabled */
+	EnableCache() bool
+
 	/** Lifespan of a cached file content, in seconds */
 	CacheLifespanSec() int
 

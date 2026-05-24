@@ -113,12 +113,14 @@ func (d *FileDocker) Arrive(tur tour.Tour) exception.HttpException {
 	if sysutil.IsDirectory(real) && d.listFiles {
 
 	} else {
-		d.fileStoreOnce.Do(func() {
-			d.fileStore = NewFileStore(
-				bayserver.Harbor().CacheLifespanSec(),
-				int64(bayserver.Harbor().CacheSizeMb())*1024*1024,
-			)
-		})
+		if bayserver.Harbor().EnableCache() {
+			d.fileStoreOnce.Do(func() {
+				d.fileStore = NewFileStore(
+					bayserver.Harbor().CacheLifespanSec(),
+					int64(bayserver.Harbor().CacheSizeMb())*1024*1024,
+				)
+			})
+		}
 		handler := NewFileContentHandler(tur, d.fileStore, real, tur.Res().Charset())
 		tur.Req().SetReqContentHandler(handler)
 	}
