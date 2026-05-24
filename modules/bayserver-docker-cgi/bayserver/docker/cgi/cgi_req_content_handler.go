@@ -7,6 +7,7 @@ import (
 	"bayserver-core/baykit/bayserver/common"
 	"bayserver-core/baykit/bayserver/common/exception"
 	"bayserver-core/baykit/bayserver/common/inboundship"
+	"bayserver-core/baykit/bayserver/common/rudderstatestore"
 	"bayserver-core/baykit/bayserver/docker"
 	impl2 "bayserver-core/baykit/bayserver/rudder/impl"
 	"bayserver-core/baykit/bayserver/ship"
@@ -163,11 +164,9 @@ func (c *CgiReqContentHandler) StartTour() {
 		false)
 	outShip.Init(outRd, sip.AgentId(), c.tour, outTp, c)
 
-	mpx.AddRudderState(
-		outRd,
-		common.NewRudderState(
-			outRd,
-			outTp))
+	outSt := rudderstatestore.Get(sip.AgentId()).Rent().(*common.RudderState)
+	outSt.Init(outRd, outTp)
+	mpx.AddRudderState(outRd, outSt)
 
 	sipId := outShip.ShipId()
 	c.tour.Res().SetConsumeListener(func(len int, resume bool) {
@@ -187,11 +186,9 @@ func (c *CgiReqContentHandler) StartTour() {
 		bufsize,
 		false)
 
-	mpx.AddRudderState(
-		errRd,
-		common.NewRudderState(
-			errRd,
-			errTp))
+	errSt := rudderstatestore.Get(sip.AgentId()).Rent().(*common.RudderState)
+	errSt.Init(errRd, errTp)
+	mpx.AddRudderState(errRd, errSt)
 
 	agt.JobMultiplexer().ReqRead(errRd)
 

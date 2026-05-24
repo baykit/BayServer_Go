@@ -9,6 +9,7 @@ import (
 	exception2 "bayserver-core/baykit/bayserver/common/exception"
 	inboundship "bayserver-core/baykit/bayserver/common/inboundship/impl"
 	"bayserver-core/baykit/bayserver/common/inboundship/inboundshipstore"
+	"bayserver-core/baykit/bayserver/common/rudderstatestore"
 	"bayserver-core/baykit/bayserver/docker"
 	common2 "bayserver-core/baykit/bayserver/docker/common"
 	"bayserver-core/baykit/bayserver/protocol"
@@ -260,7 +261,8 @@ func (p *PortBase) OnConnected(agentId int, rd rudder.Rudder) exception2.HttpExc
 	protoHnd := sto.Rent().(protocol.ProtocolHandler)
 	sip.InitInbound(rd, agentId, tp, p.parent, protoHnd)
 
-	st := common.NewRudderState(rd, tp)
+	st := rudderstatestore.Get(agentId).Rent().(*common.RudderState)
+	st.Init(rd, tp)
 	agt.NetMultiplexer().AddRudderState(rd, st)
 	agt.NetMultiplexer().ReqRead(rd)
 

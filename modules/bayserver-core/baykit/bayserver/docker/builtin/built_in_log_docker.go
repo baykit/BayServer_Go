@@ -6,6 +6,7 @@ import (
 	"bayserver-core/baykit/bayserver/bcf"
 	"bayserver-core/baykit/bayserver/common"
 	"bayserver-core/baykit/bayserver/common/baymessage"
+	"bayserver-core/baykit/bayserver/common/rudderstatestore"
 	exception2 "bayserver-core/baykit/bayserver/common/exception"
 	"bayserver-core/baykit/bayserver/docker"
 	"bayserver-core/baykit/bayserver/docker/base"
@@ -65,7 +66,8 @@ func (lis *LogAgentListener) Add(agentId int) {
 			bayserver.FatalError(exception.NewSink("Multiplexer type not supported: %s", bayserver.Harbor().LogMultiplexer()))
 		}
 
-		st := common.NewRudderState(rd, nil)
+		st := rudderstatestore.Get(agt.AgentId()).Rent().(*common.RudderState)
+		st.Init(rd, nil)
 		st.BytesWrote = -1
 		mpx.AddRudderState(rd, st)
 		lis.docker.multiplexers = append(lis.docker.multiplexers, mpx)

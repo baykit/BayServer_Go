@@ -5,6 +5,7 @@ import (
 	"bayserver-core/baykit/bayserver/agent/multiplexer"
 	"bayserver-core/baykit/bayserver/bayserver"
 	"bayserver-core/baykit/bayserver/common"
+	"bayserver-core/baykit/bayserver/common/rudderstatestore"
 	exception2 "bayserver-core/baykit/bayserver/common/exception"
 	"bayserver-core/baykit/bayserver/docker"
 	"bayserver-core/baykit/bayserver/rudder"
@@ -140,7 +141,9 @@ func (h *FileContentHandler) sendFileAsync(tur tour.Tour, file string, charset s
 			}
 		})
 
-		agt.NetMultiplexer().AddRudderState(rd, common.NewRudderState(rd, tp))
+		st := rudderstatestore.Get(agt.AgentId()).Rent().(*common.RudderState)
+		st.Init(rd, tp)
+		agt.NetMultiplexer().AddRudderState(rd, st)
 		agt.NetMultiplexer().ReqRead(rd)
 
 		break

@@ -7,6 +7,7 @@ import (
 	"bayserver-core/baykit/bayserver/bayserver"
 	"bayserver-core/baykit/bayserver/common"
 	"bayserver-core/baykit/bayserver/common/baymessage"
+	"bayserver-core/baykit/bayserver/common/rudderstatestore"
 	exception2 "bayserver-core/baykit/bayserver/common/exception"
 	"bayserver-core/baykit/bayserver/docker"
 	"bayserver-core/baykit/bayserver/rudder"
@@ -109,7 +110,9 @@ func (g *GrandAgentImpl) Run() {
 
 	if g.anchorable {
 		for _, pair := range bayserver.AnchorablePorts() {
-			g.netMultiplexer.AddRudderState(pair.A, common.NewRudderState(pair.A, nil))
+			st := rudderstatestore.Get(g.agentId).Rent().(*common.RudderState)
+			st.Init(pair.A, nil)
+			g.netMultiplexer.AddRudderState(pair.A, st)
 		}
 	}
 
@@ -271,7 +274,9 @@ func (g *GrandAgentImpl) AddCommandReceiver(rd rudder.Rudder) {
 	g.commandReceiver = agent.NewCommandReceiver()
 	comTp := multiplexer.NewPlainTransporter(g.netMultiplexer, g.commandReceiver, true, 8, false)
 	g.commandReceiver.Init(g.agentId, rd, comTp)
-	g.netMultiplexer.AddRudderState(g.commandReceiver.Rudder(), common.NewRudderState(g.commandReceiver.Rudder(), comTp))
+	st := rudderstatestore.Get(g.agentId).Rent().(*common.RudderState)
+	st.Init(g.commandReceiver.Rudder(), comTp)
+	g.netMultiplexer.AddRudderState(g.commandReceiver.Rudder(), st)
 }
 
 func (g *GrandAgentImpl) SendAcceptedLetter(st *common.RudderState, clientRd rudder.Rudder, wakeup bool) {

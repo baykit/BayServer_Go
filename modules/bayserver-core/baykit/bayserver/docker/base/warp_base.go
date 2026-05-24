@@ -7,6 +7,7 @@ import (
 	"bayserver-core/baykit/bayserver/common"
 	"bayserver-core/baykit/bayserver/common/baymessage"
 	exception2 "bayserver-core/baykit/bayserver/common/exception"
+	"bayserver-core/baykit/bayserver/common/rudderstatestore"
 	"bayserver-core/baykit/bayserver/common/warpship"
 	"bayserver-core/baykit/bayserver/common/warpship/warpshipstore"
 	"bayserver-core/baykit/bayserver/docker"
@@ -227,7 +228,9 @@ func (h *WarpBase) Arrive(tur tour.Tour) exception2.HttpException {
 		}
 
 		if needConnect {
-			agt.NetMultiplexer().AddRudderState(wsip.Rudder(), common.NewRudderState(wsip.Rudder(), tp))
+			st := rudderstatestore.Get(agt.AgentId()).Rent().(*common.RudderState)
+			st.Init(wsip.Rudder(), tp)
+			agt.NetMultiplexer().AddRudderState(wsip.Rudder(), st)
 			ioerr = agt.NetMultiplexer().GetTransporter(wsip.Rudder()).ReqConnect(wsip.Rudder(), h.hostAddr)
 			if ioerr != nil {
 				break

@@ -16,6 +16,7 @@ import (
 	exception2 "bayserver-core/baykit/bayserver/common/exception"
 	"bayserver-core/baykit/bayserver/common/inboundship/inboundshipstore"
 	memusageimpl "bayserver-core/baykit/bayserver/common/memusage/impl"
+	"bayserver-core/baykit/bayserver/common/rudderstatestore"
 	"bayserver-core/baykit/bayserver/docker"
 	common3 "bayserver-core/baykit/bayserver/docker/common"
 	"bayserver-core/baykit/bayserver/protocol/packetstore"
@@ -408,6 +409,7 @@ func start() exception2.BayException {
 		inboundshipstore.Init()
 		protocolhandlerstore.Init()
 		tourstore.Init(tourstore.MAX_TOURS)
+		rudderstatestore.Init()
 		memusageimpl.Init()
 
 		ex = openPorts()
