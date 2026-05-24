@@ -541,6 +541,9 @@ func (g *GrandAgentImpl) nextAction(st *common.RudderState, act common.NextSocke
 			cancel = true
 		}
 		break
+
+	default:
+		bayserver.FatalError(exception.NewSink("Unsupported NextSocketAction: %d", act))
 	}
 
 	if cancel {
