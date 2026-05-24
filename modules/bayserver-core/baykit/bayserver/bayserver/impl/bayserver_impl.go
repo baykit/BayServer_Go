@@ -51,8 +51,11 @@ var softwareName string /** Software name */
 
 var ports []docker.Port
 var harbor docker.Harbor
-var anchorablePortMap map[rudder.Rudder]docker.Port
-var unanchorablePortMap map[rudder.Rudder]docker.Port
+// anchorablePorts / unanchorablePorts: a linear search list is preferred to a
+// hash map because the number of bound ports is small (typically <= 2) and
+// the lookup happens on every accepted connection.
+var anchorablePorts []*util.Pair[rudder.Rudder, docker.Port]
+var unanchorablePorts []*util.Pair[rudder.Rudder, docker.Port]
 var cities common3.Cities
 var logFile *os.File
 
@@ -69,8 +72,8 @@ func Init(res embed.FS) {
 	softwareName = ""
 	ports = []docker.Port{}
 	harbor = nil
-	anchorablePortMap = map[rudder.Rudder]docker.Port{}
-	unanchorablePortMap = map[rudder.Rudder]docker.Port{}
+	anchorablePorts = []*util.Pair[rudder.Rudder, docker.Port]{}
+	unanchorablePorts = []*util.Pair[rudder.Rudder, docker.Port]{}
 	cities = common3.NewCities()
 
 	bayserver.BservHome = func() string { return bservHome }
@@ -78,8 +81,9 @@ func Init(res embed.FS) {
 	bayserver.PlanDir = func() string { return planDir }
 	bayserver.LibDir = func() string { return libDir }
 	bayserver.Harbor = func() docker.Harbor { return harbor }
-	bayserver.AnchorablePortMap = func() map[rudder.Rudder]docker.Port { return anchorablePortMap }
-	bayserver.UnnchorablePortMap = func() map[rudder.Rudder]docker.Port { return unanchorablePortMap }
+	bayserver.AnchorablePorts = func() []*util.Pair[rudder.Rudder, docker.Port] { return anchorablePorts }
+	bayserver.UnanchorablePorts = func() []*util.Pair[rudder.Rudder, docker.Port] { return unanchorablePorts }
+	bayserver.FindAnchorablePort = findAnchorablePort
 	bayserver.Ports = func() []docker.Port { return ports }
 	bayserver.Cities = func() *common3.Cities { return &cities }
 	bayserver.Main = Main
@@ -536,10 +540,19 @@ func openPorts() exception.IOException {
 			rd := rudderimpl.NewListenerRudder(server.(*net.TCPListener))
 			baylog.Debug("Server rd=%v (fd=%d)", rd, rd.Fd())
 
-			anchorablePortMap[rd] = portDkr
+			anchorablePorts = append(anchorablePorts, util.NewPair[rudder.Rudder, docker.Port](rd, portDkr))
 		}
 	}
 
+	return nil
+}
+
+func findAnchorablePort(rd rudder.Rudder) docker.Port {
+	for _, pair := range anchorablePorts {
+		if pair.A == rd {
+			return pair.B
+		}
+	}
 	return nil
 }
 

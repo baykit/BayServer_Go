@@ -84,7 +84,7 @@ func (mpx *JobMultiplexer) ReqAccept(rd rudder.Rudder) {
 				}
 			}
 
-			p := bayserver.AnchorablePortMap()[rd]
+			p := bayserver.FindAnchorablePort(rd)
 			baylog.Debug("%s Accepted: server_rd=%s client_con=%s", mpx.agent, rd, con)
 			if p.Secure() {
 
@@ -386,8 +386,8 @@ func (mpx *JobMultiplexer) OnFree() {
 		return
 	}
 
-	for rd := range bayserver.AnchorablePortMap() {
-		mpx.ReqAccept(rd)
+	for _, pair := range bayserver.AnchorablePorts() {
+		mpx.ReqAccept(pair.A)
 	}
 }
 

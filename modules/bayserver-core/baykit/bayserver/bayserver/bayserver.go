@@ -28,9 +28,12 @@ var LibDir func() string
 
 var Harbor func() docker.Harbor
 
-var AnchorablePortMap func() map[rudder.Rudder]docker.Port
+var AnchorablePorts func() []*util.Pair[rudder.Rudder, docker.Port]
 
-var UnnchorablePortMap func() map[rudder.Rudder]docker.Port
+var UnanchorablePorts func() []*util.Pair[rudder.Rudder, docker.Port]
+
+// Finds the Port docker bound to a server-side rudder.
+var FindAnchorablePort func(rd rudder.Rudder) docker.Port
 
 var Ports func() []docker.Port
 

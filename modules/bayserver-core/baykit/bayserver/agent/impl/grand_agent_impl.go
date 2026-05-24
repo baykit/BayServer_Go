@@ -108,8 +108,8 @@ func (g *GrandAgentImpl) Run() {
 	g.netMultiplexer.ReqRead(g.commandReceiver.Rudder())
 
 	if g.anchorable {
-		for rd := range bayserver.AnchorablePortMap() {
-			g.netMultiplexer.AddRudderState(rd, common.NewRudderState(rd, nil))
+		for _, pair := range bayserver.AnchorablePorts() {
+			g.netMultiplexer.AddRudderState(pair.A, common.NewRudderState(pair.A, nil))
 		}
 	}
 
@@ -334,9 +334,9 @@ func (g *GrandAgentImpl) onAccepted(let *letter.AcceptedLetter) {
 	baylog.Debug("%s onAccept client rd=%s", g, let.ClientRudder)
 
 	st := let.State()
-	p := bayserver.AnchorablePortMap()[st.Rudder]
+	p := bayserver.FindAnchorablePort(st.Rudder)
 	if p == nil {
-		serverRudders := bayserver.AnchorablePortMap()
+		serverRudders := bayserver.AnchorablePorts()
 		baylog.Fatal("Rudder '%s' is not server rudder list: %s", st.Rudder, serverRudders)
 		bayserver.FatalError(exception.NewSink(""))
 	}
