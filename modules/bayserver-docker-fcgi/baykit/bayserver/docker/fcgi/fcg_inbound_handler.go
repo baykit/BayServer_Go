@@ -123,12 +123,12 @@ func (h *FcgInboundHandler) SendEnd(tur tour.Tour, keepAlive bool, lis common.Da
 
 	// Send end request command
 	endCmd := NewCmdEndRequest(tur.Req().Key())
-	sid := sip.ShipId()
 	ensureFunc := func() {
 		//baylog.Debug("%s Call back from post end. keep=%t", sip, keepAlive)
-		if !keepAlive {
-			sip.PostClose(sid)
-		}
+		// DO NOT close socket by FCGI server
+		//if !keepAlive {
+		//	sip.PostClose(sip.ShipId())
+		//}
 	}
 
 	ioerr = h.protocolHandler.Post(endCmd, func() {
