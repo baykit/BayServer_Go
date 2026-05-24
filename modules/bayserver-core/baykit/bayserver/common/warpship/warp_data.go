@@ -57,7 +57,7 @@ func (w *WarpData) OnReadReqContent(tur tour.Tour, buf []byte, start int, length
 			buf = arrayutil.CopyArray(buf)
 		}
 
-		ioerr := w.warpShip.WarpHandler().SendContent(
+		ioerr := w.warpShip.WarpHandler().SendReqContent(
 			tur,
 			buf,
 			start+pos,
@@ -75,7 +75,7 @@ func (w *WarpData) OnReadReqContent(tur tour.Tour, buf []byte, start int, length
 func (w *WarpData) OnEndReqContent(tur tour.Tour) (exception.IOException, exception2.HttpException) {
 	baylog.Debug("%s endReqContent tur=%s", w.warpShip, tur)
 	w.warpShip.CheckShipId(w.warpShipId)
-	ioerr := w.warpShip.WarpHandler().SendEnd(
+	ioerr := w.warpShip.WarpHandler().SendEndReq(
 		tur,
 		false,
 		func() {

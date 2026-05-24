@@ -29,7 +29,6 @@ func NewAjpWarpHandler() *AjpWarpHandler {
 	h := &AjpWarpHandler{}
 	h.resetState()
 
-	var _ tour.TourHandler = h     // cast check
 	var _ warpship.WarpHandler = h // cast check
 	var _ AjpHandler = h           // cast check
 	var _ util.Reusable = h        // cast check
@@ -57,15 +56,15 @@ func (h *AjpWarpHandler) Reset() {
 /* Implements TourHandler               */
 /****************************************/
 
-func (h *AjpWarpHandler) SendHeaders(tur tour.Tour) exception2.IOException {
+func (h *AjpWarpHandler) SendReqHeaders(tur tour.Tour) exception2.IOException {
 	return h.sendForwardRequest(tur)
 }
 
-func (h *AjpWarpHandler) SendContent(tur tour.Tour, buf []byte, start int, length int, lis common.DataConsumeListener) exception2.IOException {
+func (h *AjpWarpHandler) SendReqContent(tur tour.Tour, buf []byte, start int, length int, lis common.DataConsumeListener) exception2.IOException {
 	return h.sendData(tur, buf, start, length, lis)
 }
 
-func (h *AjpWarpHandler) SendEnd(tour tour.Tour, keepAlive bool, lis common.DataConsumeListener) exception2.IOException {
+func (h *AjpWarpHandler) SendEndReq(tour tour.Tour, keepAlive bool, lis common.DataConsumeListener) exception2.IOException {
 	return h.Ship().Post(nil, lis)
 }
 

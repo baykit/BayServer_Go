@@ -38,7 +38,6 @@ func NewFcgWarpHandler() *FcgWarpHandler {
 	h := &FcgWarpHandler{}
 	h.resetState()
 
-	var _ tour.TourHandler = h     // cast check
 	var _ warpship.WarpHandler = h // cast check
 	var _ FcgHandler = h           // cast check
 	var _ util.Reusable = h        // cast check
@@ -70,7 +69,7 @@ func (h *FcgWarpHandler) Reset() {
 /* Implements TourHandler               */
 /****************************************/
 
-func (h *FcgWarpHandler) SendHeaders(tur tour.Tour) exception2.IOException {
+func (h *FcgWarpHandler) SendReqHeaders(tur tour.Tour) exception2.IOException {
 	ioerr := h.sendBeginReq(tur)
 	if ioerr != nil {
 		return ioerr
@@ -78,11 +77,11 @@ func (h *FcgWarpHandler) SendHeaders(tur tour.Tour) exception2.IOException {
 	return h.sendParams(tur)
 }
 
-func (h *FcgWarpHandler) SendContent(tur tour.Tour, buf []byte, start int, length int, lis common.DataConsumeListener) exception2.IOException {
+func (h *FcgWarpHandler) SendReqContent(tur tour.Tour, buf []byte, start int, length int, lis common.DataConsumeListener) exception2.IOException {
 	return h.sendStdIn(tur, buf, start, length, lis)
 }
 
-func (h *FcgWarpHandler) SendEnd(tur tour.Tour, keepAlive bool, lis common.DataConsumeListener) exception2.IOException {
+func (h *FcgWarpHandler) SendEndReq(tur tour.Tour, keepAlive bool, lis common.DataConsumeListener) exception2.IOException {
 	return h.sendStdIn(tur, make([]byte, 0), 0, 0, lis)
 }
 

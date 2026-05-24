@@ -247,7 +247,7 @@ func (sip *WarpShipImpl) StartWarpTour(tur tour.Tour) exception.IOException {
 		}
 
 		sip.tourMap[warpId] = util.NewPair(tur.TourId(), tur)
-		ioerr = wHnd.SendHeaders(tur)
+		ioerr = wHnd.SendReqHeaders(tur)
 		if ioerr != nil {
 			break
 		}

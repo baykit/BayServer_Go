@@ -33,7 +33,6 @@ func NewH1WarpHandler() *H1WarpHandler {
 	h := &H1WarpHandler{}
 	h.resetState()
 
-	var _ tour.TourHandler = h     // cast check
 	var _ warpship.WarpHandler = h // cast check
 	var _ H1Handler = h            // cast check
 	var _ util.Reusable = h        // cast check
@@ -60,7 +59,7 @@ func (h *H1WarpHandler) Reset() {
 /* Implements TourHandler               */
 /****************************************/
 
-func (h *H1WarpHandler) SendHeaders(tur tour.Tour) exception2.IOException {
+func (h *H1WarpHandler) SendReqHeaders(tur tour.Tour) exception2.IOException {
 
 	town := tur.Town()
 
@@ -122,12 +121,12 @@ func (h *H1WarpHandler) SendHeaders(tur tour.Tour) exception2.IOException {
 	return sip.Post(cmd, nil)
 }
 
-func (h *H1WarpHandler) SendContent(tur tour.Tour, buf []byte, start int, length int, lis common.DataConsumeListener) exception2.IOException {
+func (h *H1WarpHandler) SendReqContent(tur tour.Tour, buf []byte, start int, length int, lis common.DataConsumeListener) exception2.IOException {
 	cmd := NewCmdContent(buf, start, length)
 	return h.Ship().Post(cmd, lis)
 }
 
-func (h *H1WarpHandler) SendEnd(tur tour.Tour, keepAlive bool, lis common.DataConsumeListener) exception2.IOException {
+func (h *H1WarpHandler) SendEndReq(tur tour.Tour, keepAlive bool, lis common.DataConsumeListener) exception2.IOException {
 	cmd := NewCmdEndContent()
 	return h.Ship().Post(cmd, lis)
 }
