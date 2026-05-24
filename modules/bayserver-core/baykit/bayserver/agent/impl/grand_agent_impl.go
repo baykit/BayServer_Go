@@ -25,7 +25,8 @@ const SELECT_TIMEOUT_SEC = 10
 var agentCount int
 var maxShips int
 var maxAgentId int
-var agents = map[int]agent.GrandAgent{}
+// agents[agent_id - 1] => GrandAgent
+var agents = []agent.GrandAgent{}
 var listeners []common.LifecycleListener
 
 type GrandAgentImpl struct {
@@ -236,7 +237,7 @@ func (g *GrandAgentImpl) Shutdown() {
 		lis.Remove(g.agentId)
 	}
 
-	delete(agents, g.agentId)
+	agents[g.agentId-1] = nil
 }
 
 func (g *GrandAgentImpl) Abort() {
@@ -602,7 +603,10 @@ func _add(
 	}
 
 	agt := NewGrandAgent(agentId, maxShips, anchorable)
-	agents[agentId] = agt
+	for len(agents) < agentId {
+		agents = append(agents, nil)
+	}
+	agents[agentId-1] = agt
 
 	for _, lis := range listeners {
 		lis.Add(agentId)
@@ -612,7 +616,7 @@ func _add(
 }
 
 func _get(agtId int) agent.GrandAgent {
-	return agents[agtId]
+	return agents[agtId-1]
 }
 
 func _addLifecycleListener(lis common.LifecycleListener) {

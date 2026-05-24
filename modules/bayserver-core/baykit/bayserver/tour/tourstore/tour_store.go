@@ -14,7 +14,8 @@ import (
 
 const MAX_TOURS = 128
 
-var stores = map[int]*TourStore{}
+// stores[agent_id - 1] => TourStore
+var stores = []*TourStore{}
 var maxCount = 0
 
 /************************************************/
@@ -26,11 +27,14 @@ type TourStore_LifeCycleListener struct {
 }
 
 func (l *TourStore_LifeCycleListener) Add(agentId int) {
-	stores[agentId] = NewTourStore()
+	for len(stores) < agentId {
+		stores = append(stores, nil)
+	}
+	stores[agentId-1] = NewTourStore()
 }
 
 func (*TourStore_LifeCycleListener) Remove(agentId int) {
-	delete(stores, agentId)
+	stores[agentId-1] = nil
 }
 
 type TourStore struct {
@@ -111,5 +115,5 @@ func Init(maxTourCount int) {
 }
 
 func GetStore(agentId int) *TourStore {
-	return stores[agentId]
+	return stores[agentId-1]
 }

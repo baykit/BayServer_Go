@@ -10,7 +10,8 @@ import (
 	"bayserver-core/baykit/bayserver/util/strutil"
 )
 
-var inboundShipStores = map[int]*InboundShipStore{}
+// inboundShipStores[agent_id - 1] => InboundShipStore
+var inboundShipStores = []*InboundShipStore{}
 
 type InboundShipStore_LifeCycleListener struct {
 	common.LifecycleListener
@@ -21,11 +22,14 @@ type InboundShipStore struct {
 }
 
 func (l *InboundShipStore_LifeCycleListener) Add(agentId int) {
-	inboundShipStores[agentId] = NewInboundShipStore()
+	for len(inboundShipStores) < agentId {
+		inboundShipStores = append(inboundShipStores, nil)
+	}
+	inboundShipStores[agentId-1] = NewInboundShipStore()
 }
 
 func (l *InboundShipStore_LifeCycleListener) Remove(agentId int) {
-	delete(inboundShipStores, agentId)
+	inboundShipStores[agentId-1] = nil
 }
 
 func NewInboundShipStore() *InboundShipStore {
@@ -44,5 +48,5 @@ func Init() {
 }
 
 func Get(agentId int) *InboundShipStore {
-	return inboundShipStores[agentId]
+	return inboundShipStores[agentId-1]
 }
