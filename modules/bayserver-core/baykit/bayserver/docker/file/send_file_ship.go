@@ -20,6 +20,9 @@ type SendFileShip struct {
 	fileSize     int
 	tour         tour.Tour
 	tourId       int
+	// fileContent is the optional cache buffer this ship populates as it
+	// streams. nil means "cache this file is disabled or skipped".
+	fileContent *FileContent
 }
 
 func NewSendFileShip() *SendFileShip {
@@ -32,11 +35,12 @@ func (s *SendFileShip) String() string {
 	return "agt#" + strconv.Itoa(s.AgentId()) + " file#" + strconv.Itoa(s.ShipId()) + "/" + strconv.Itoa(s.ObjectId())
 }
 
-func (s *SendFileShip) Init(rd rudder.Rudder, tp common.Transporter, tur tour.Tour, fileSize int) {
+func (s *SendFileShip) Init(rd rudder.Rudder, tp common.Transporter, tur tour.Tour, fileSize int, fc *FileContent) {
 	s.ShipImpl.Init(tur.Ship().(ship.Ship).AgentId(), rd, tp)
 	s.tour = tur
 	s.tourId = tur.TourId()
 	s.fileSize = fileSize
+	s.fileContent = fc
 }
 
 /****************************************/
@@ -49,6 +53,7 @@ func (s *SendFileShip) Reset() {
 	s.fileSize = 0
 	s.tour = nil
 	s.tourId = 0
+	s.fileContent = nil
 }
 
 /****************************************/
@@ -68,6 +73,9 @@ func (s *SendFileShip) NotifyConnect() (common.NextSocketAction, exception2.IOEx
 func (s *SendFileShip) NotifyRead(buf []byte) (common.NextSocketAction, exception2.IOException) {
 	s.fileWroteLen += len(buf)
 	baylog.Debug("%s read file %d bytes: total=%d/%d", s, len(buf), s.fileWroteLen, s.fileSize)
+	if s.fileContent != nil {
+		s.fileContent.Append(buf)
+	}
 	available, ioerr := s.tour.Res().SendResContent(s.tourId, buf, 0, len(buf))
 
 	if ioerr != nil {
@@ -96,6 +104,9 @@ func (s *SendFileShip) NotifyError(e exception2.Exception) {
 
 func (s *SendFileShip) NotifyEof() common.NextSocketAction {
 	baylog.Debug("%s EOF", s)
+	if s.fileContent != nil {
+		s.fileContent.MarkLoaded()
+	}
 	ioerr := s.tour.Res().EndResContent(s.tourId)
 	if ioerr != nil {
 		baylog.ErrorE(ioerr, "")

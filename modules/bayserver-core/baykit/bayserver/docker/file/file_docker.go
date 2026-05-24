@@ -1,6 +1,7 @@
 package file
 
 import (
+	"bayserver-core/baykit/bayserver/bayserver"
 	"bayserver-core/baykit/bayserver/bcf"
 	"bayserver-core/baykit/bayserver/common/baymessage"
 	"bayserver-core/baykit/bayserver/common/exception"
@@ -15,11 +16,17 @@ import (
 	"net/url"
 	"path"
 	"strings"
+	"sync"
 )
 
 type FileDocker struct {
 	*base.ClubBase
 	listFiles bool
+	// fileStore is lazily constructed on the first request: Harbor config
+	// is only finalised once the plan finishes parsing, so we cannot read
+	// CacheSizeMb in NewFileDocker.
+	fileStore     *FileStore
+	fileStoreOnce sync.Once
 }
 
 func NewFileDocker() docker.Club {
@@ -106,7 +113,13 @@ func (d *FileDocker) Arrive(tur tour.Tour) exception.HttpException {
 	if sysutil.IsDirectory(real) && d.listFiles {
 
 	} else {
-		handler := NewFileContentHandler(real)
+		d.fileStoreOnce.Do(func() {
+			d.fileStore = NewFileStore(
+				bayserver.Harbor().CacheLifespanSec(),
+				int64(bayserver.Harbor().CacheSizeMb())*1024*1024,
+			)
+		})
+		handler := NewFileContentHandler(tur, d.fileStore, real, tur.Res().Charset())
 		tur.Req().SetReqContentHandler(handler)
 	}
 

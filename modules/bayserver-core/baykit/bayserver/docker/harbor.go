@@ -81,6 +81,12 @@ type Harbor interface {
 
 	/** Multi datalistener flag */
 	MultiCore() bool
+
+	/** Lifespan of a cached file content, in seconds */
+	CacheLifespanSec() int
+
+	/** Total cache size budget, in megabytes (0 disables caching) */
+	CacheSizeMb() int
 }
 
 func GetMultiplexerTypeName(typ int) string {

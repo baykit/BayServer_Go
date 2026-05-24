@@ -50,6 +50,10 @@ const DEFAULT_GZIP_COMP = false
 
 const DEFAULT_PID_FILE = "bayserver.pid"
 
+const DEFAULT_CACHE_LIFESPAN_SEC = 30
+
+const DEFAULT_CACHE_SIZE_MB = 0
+
 type BuiltInHarborDocker struct {
 	*base.DockerBase
 
@@ -74,6 +78,8 @@ type BuiltInHarborDocker struct {
 	cgiMultiplexer   int
 	recipient        int
 	pidFile          string
+	cacheLifespanSec int
+	cacheSizeMb      int
 }
 
 func NewBuiltInHarborDocker() docker.Harbor {
@@ -100,6 +106,8 @@ func NewBuiltInHarborDocker() docker.Harbor {
 	h.cgiMultiplexer = DEFAULT_CGI_MULTIPLEXER
 	h.recipient = DEFAULT_RECIPIENT
 	h.pidFile = DEFAULT_PID_FILE
+	h.cacheLifespanSec = DEFAULT_CACHE_LIFESPAN_SEC
+	h.cacheSizeMb = DEFAULT_CACHE_SIZE_MB
 
 	return h
 }
@@ -323,6 +331,12 @@ func (d *BuiltInHarborDocker) InitKeyVal(kv *bcf.BcfKeyVal) (bool, exception.Con
 
 	case "pidfile":
 		d.pidFile = kv.Value
+
+	case "cachelifespansec":
+		d.cacheLifespanSec, err = strutil.ParseInt(kv.Value)
+
+	case "cachesizemb":
+		d.cacheSizeMb, err = strutil.ParseInt(kv.Value)
 	}
 
 	if err != nil {
@@ -422,4 +436,12 @@ func (d *BuiltInHarborDocker) PidFile() string {
 
 func (d *BuiltInHarborDocker) MultiCore() bool {
 	return d.multiCore
+}
+
+func (d *BuiltInHarborDocker) CacheLifespanSec() int {
+	return d.cacheLifespanSec
+}
+
+func (d *BuiltInHarborDocker) CacheSizeMb() int {
+	return d.cacheSizeMb
 }
