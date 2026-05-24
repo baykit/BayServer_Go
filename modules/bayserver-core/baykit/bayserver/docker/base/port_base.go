@@ -44,6 +44,10 @@ type PortBase struct {
 	additionalHeaders [][]string
 	cities            common2.Cities
 	permissionList    []docker.Permission
+	// Lazily-resolved kernel SO_RCVBUF size. -1 means "not yet queried"; once
+	// set on the first accepted connection, the value is reused for every
+	// subsequent transporter creation on this port.
+	socketBufferSize  int
 }
 
 func NewPortBase(parent PortSub) *PortBase {
@@ -59,6 +63,7 @@ func NewPortBase(parent PortSub) *PortBase {
 	p.additionalHeaders = [][]string{}
 	p.cities = common2.NewCities()
 	p.permissionList = []docker.Permission{}
+	p.socketBufferSize = -1
 
 	var _ docker.Docker = p // implement check
 	return p
@@ -240,11 +245,14 @@ func (p *PortBase) OnConnected(agentId int, rd rudder.Rudder) exception2.HttpExc
 		tp = p.SecureDocker.NewTransporter(agentId, sip)
 
 	} else {
-		size, ioerr := ioutil.GetSockRecvBufSize(rd)
-		if ioerr != nil {
-			size = 8192
+		if p.socketBufferSize < 0 {
+			size, ioerr := ioutil.GetSockRecvBufSize(rd)
+			if ioerr != nil {
+				size = 8192
+			}
+			p.socketBufferSize = size
 		}
-		tp = multiplexer.NewPlainTransporter(agt.NetMultiplexer(), sip, true, size, false)
+		tp = multiplexer.NewPlainTransporter(agt.NetMultiplexer(), sip, true, p.socketBufferSize, false)
 		tp.Init()
 	}
 
