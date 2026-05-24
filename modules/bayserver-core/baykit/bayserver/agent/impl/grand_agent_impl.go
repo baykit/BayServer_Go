@@ -157,25 +157,31 @@ catch:
 			g.letterQueue = arrayutil.RemoveAt(g.letterQueue, 0)
 			g.letterQueueLock.Unlock()
 
+			st := let.GetMultiplexer().FindRudderState(let.GetRudder())
+			if st == nil {
+				baylog.Debug("%s rudder is already returned: rd=%s", g, let.GetRudder())
+				continue
+			}
+
 			switch let2 := let.(type) {
 
 			case *letter.AcceptedLetter:
-				g.onAccepted(let2)
+				g.onAccepted(let2, st)
 
 			case *letter.ConnectedLetter:
-				g.onConnected(let2)
+				g.onConnected(let2, st)
 
 			case *letter.ReadLetter:
-				g.onRead(let2)
+				g.onRead(let2, st)
 
 			case *letter.WroteLetter:
-				g.onWrote(let2)
+				g.onWrote(let2, st)
 
 			case *letter.ClosedLetter:
-				g.onClosed(let2)
+				g.onClosed(let2, st)
 
 			case *letter.ErrorLetter:
-				err = g.onError(let2)
+				err = g.onError(let2, st)
 			}
 
 			if err != nil {
@@ -280,27 +286,27 @@ func (g *GrandAgentImpl) AddCommandReceiver(rd rudder.Rudder) {
 }
 
 func (g *GrandAgentImpl) SendAcceptedLetter(st *common.RudderState, clientRd rudder.Rudder, wakeup bool) {
-	g.sendLetter(letter.NewAcceptedLetter(st, clientRd), wakeup)
+	g.sendLetter(letter.NewAcceptedLetter(st.Rudder, st.Multiplexer, clientRd), wakeup)
 }
 
 func (g *GrandAgentImpl) SendConnectedLetter(st *common.RudderState, wakeup bool) {
-	g.sendLetter(letter.NewConnectedLetter(st), wakeup)
+	g.sendLetter(letter.NewConnectedLetter(st.Rudder, st.Multiplexer), wakeup)
 }
 
 func (g *GrandAgentImpl) SendReadLetter(st *common.RudderState, n int, address string, wakeup bool) {
-	g.sendLetter(letter.NewReadLetter(st, n, address), wakeup)
+	g.sendLetter(letter.NewReadLetter(st.Rudder, st.Multiplexer, n, address), wakeup)
 }
 
 func (g *GrandAgentImpl) SendWroteLetter(st *common.RudderState, n int, wakeup bool) {
-	g.sendLetter(letter.NewWroteLetter(st, n), wakeup)
+	g.sendLetter(letter.NewWroteLetter(st.Rudder, st.Multiplexer, n), wakeup)
 }
 
 func (g *GrandAgentImpl) SendClosedLetter(st *common.RudderState, wakeup bool) {
-	g.sendLetter(letter.NewClosedLetter(st), wakeup)
+	g.sendLetter(letter.NewClosedLetter(st.Rudder, st.Multiplexer), wakeup)
 }
 
 func (g *GrandAgentImpl) SendErrorLetter(st *common.RudderState, err exception.Exception, wakeup bool) {
-	g.sendLetter(letter.NewErrorLetter(st, err), wakeup)
+	g.sendLetter(letter.NewErrorLetter(st.Rudder, st.Multiplexer, err), wakeup)
 }
 
 func (g *GrandAgentImpl) AddPostpone(pp agent.Postpone) {
@@ -335,10 +341,9 @@ func (g *GrandAgentImpl) sendLetter(let letter.Letter, wakeup bool) {
 	}
 }
 
-func (g *GrandAgentImpl) onAccepted(let *letter.AcceptedLetter) {
+func (g *GrandAgentImpl) onAccepted(let *letter.AcceptedLetter, st *common.RudderState) {
 	baylog.Debug("%s onAccept client rd=%s", g, let.ClientRudder)
 
-	st := let.State()
 	p := bayserver.FindAnchorablePort(st.Rudder)
 	if p == nil {
 		serverRudders := bayserver.AnchorablePorts()
@@ -358,8 +363,7 @@ func (g *GrandAgentImpl) onAccepted(let *letter.AcceptedLetter) {
 	}
 }
 
-func (g *GrandAgentImpl) onConnected(let *letter.ConnectedLetter) {
-	st := let.State()
+func (g *GrandAgentImpl) onConnected(let *letter.ConnectedLetter, st *common.RudderState) {
 	if st.Closed {
 		baylog.Debug("%s Rudder is already closed: rd=%s", g, st.Rudder)
 		return
@@ -383,9 +387,7 @@ func (g *GrandAgentImpl) onConnected(let *letter.ConnectedLetter) {
 	g.nextAction(st, nextAct, false)
 }
 
-func (g *GrandAgentImpl) onRead(let *letter.ReadLetter) {
-	st := let.State()
-
+func (g *GrandAgentImpl) onRead(let *letter.ReadLetter, st *common.RudderState) {
 	var ioerr exception.IOException = nil
 	var nextAct common.NextSocketAction
 	for { // try-catch
@@ -415,9 +417,7 @@ func (g *GrandAgentImpl) onRead(let *letter.ReadLetter) {
 	g.nextAction(st, nextAct, true)
 }
 
-func (g *GrandAgentImpl) onWrote(let *letter.WroteLetter) {
-	st := let.State()
-
+func (g *GrandAgentImpl) onWrote(let *letter.WroteLetter, st *common.RudderState) {
 	baylog.Debug("%s wrote %d bytes rd=%s qlen=%d", g, let.NBytes, st.Rudder, len(st.WriteQueue))
 	st.BytesWrote += let.NBytes
 
@@ -459,8 +459,7 @@ func (g *GrandAgentImpl) onWrote(let *letter.WroteLetter) {
 	}
 }
 
-func (g *GrandAgentImpl) onClosed(let *letter.ClosedLetter) {
-	st := let.State()
+func (g *GrandAgentImpl) onClosed(let *letter.ClosedLetter, st *common.RudderState) {
 	if st.Closed {
 		baylog.Debug("%s Rudder is already closed: rd=%s", g, st.Rudder)
 		return
@@ -481,10 +480,9 @@ func (g *GrandAgentImpl) onClosed(let *letter.ClosedLetter) {
 	st.Access()
 }
 
-func (g *GrandAgentImpl) onError(let *letter.ErrorLetter) exception.Exception {
+func (g *GrandAgentImpl) onError(let *letter.ErrorLetter, st *common.RudderState) exception.Exception {
 	baylog.Debug("%s onError", g)
 
-	st := let.State()
 	var ex = let.Err
 
 	if _, ok := ex.(exception2.HttpException); ok {

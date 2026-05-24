@@ -2,6 +2,7 @@ package letter
 
 import (
 	"bayserver-core/baykit/bayserver/common"
+	"bayserver-core/baykit/bayserver/rudder"
 )
 
 type WroteLetter struct {
@@ -9,10 +10,11 @@ type WroteLetter struct {
 	NBytes int
 }
 
-func NewWroteLetter(st *common.RudderState, n int) *WroteLetter {
+func NewWroteLetter(rd rudder.Rudder, mpx common.Multiplexer, n int) *WroteLetter {
 	return &WroteLetter{
 		LetterStruct: LetterStruct{
-			state: st,
+			Rudder:      rd,
+			Multiplexer: mpx,
 		},
 		NBytes: n,
 	}

@@ -2,16 +2,18 @@ package letter
 
 import (
 	"bayserver-core/baykit/bayserver/common"
+	"bayserver-core/baykit/bayserver/rudder"
 )
 
 type ClosedLetter struct {
 	LetterStruct
 }
 
-func NewClosedLetter(st *common.RudderState) *ClosedLetter {
+func NewClosedLetter(rd rudder.Rudder, mpx common.Multiplexer) *ClosedLetter {
 	return &ClosedLetter{
 		LetterStruct: LetterStruct{
-			state: st,
+			Rudder:      rd,
+			Multiplexer: mpx,
 		},
 	}
 }

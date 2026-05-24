@@ -2,6 +2,7 @@ package letter
 
 import (
 	"bayserver-core/baykit/bayserver/common"
+	"bayserver-core/baykit/bayserver/rudder"
 	"bayserver-core/baykit/bayserver/util/exception"
 )
 
@@ -10,10 +11,11 @@ type ErrorLetter struct {
 	Err exception.Exception
 }
 
-func NewErrorLetter(st *common.RudderState, err exception.Exception) *ErrorLetter {
+func NewErrorLetter(rd rudder.Rudder, mpx common.Multiplexer, err exception.Exception) *ErrorLetter {
 	return &ErrorLetter{
 		LetterStruct: LetterStruct{
-			state: st,
+			Rudder:      rd,
+			Multiplexer: mpx,
 		},
 		Err: err,
 	}

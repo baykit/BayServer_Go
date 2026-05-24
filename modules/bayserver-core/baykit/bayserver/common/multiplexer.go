@@ -16,6 +16,8 @@ type Multiplexer interface {
 
 	RemoveRudderState(rd rudder.Rudder)
 
+	FindRudderState(rd rudder.Rudder) *RudderState
+
 	GetTransporter(rd rudder.Rudder) Transporter
 
 	ReqAccept(rd rudder.Rudder)
